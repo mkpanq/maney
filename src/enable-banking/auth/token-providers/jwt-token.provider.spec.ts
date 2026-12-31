@@ -1,8 +1,8 @@
 import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { JwtService } from '../../jwt/jwt.service.js';
-import { EnableBankingAuthService } from './enable-banking-auth.service.js';
+import { JwtService } from '../../../jwt/jwt.service.js';
+import { JwtTokenProvider } from './jwt-token.provider.js';
 
 const applicationId = randomUUID();
 const { privateKey } = generateKeyPairSync('rsa', {
@@ -23,15 +23,15 @@ function setSecondsAfterStart(seconds: number): void {
   vi.setSystemTime(START.getTime() + seconds * 1000);
 }
 
-describe('EnableBankingAuthService', () => {
-  let service: EnableBankingAuthService;
+describe('JwtTokenProvider', () => {
+  let service: JwtTokenProvider;
 
   beforeEach(async () => {
     vi.useFakeTimers({ now: START, toFake: ['Date'] });
 
     const module = await Test.createTestingModule({
       providers: [
-        EnableBankingAuthService,
+        JwtTokenProvider,
         JwtService,
         {
           provide: ConfigService,
@@ -44,7 +44,7 @@ describe('EnableBankingAuthService', () => {
       ],
     }).compile();
 
-    service = module.get(EnableBankingAuthService);
+    service = module.get(JwtTokenProvider);
   });
 
   afterEach(() => {
