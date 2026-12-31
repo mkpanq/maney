@@ -15,12 +15,38 @@ const ecKey = generateKeyPairSync('ec', {
 const validEnv = {
   APPLICATION_ID: randomUUID(),
   APPLICATION_PEM_CERTIFICATE: privateKey,
+  JWT_TTL_SECONDS: '7200',
 };
 
 describe('envSchema', () => {
-  it('accepts an application id and an RSA private key', () => {
-    expect(envSchema.parse(validEnv)).toEqual(validEnv);
+  it('accepts valid values and turns the token lifetime into a number', () => {
+    expect(envSchema.parse(validEnv)).toEqual({
+      ...validEnv,
+      JWT_TTL_SECONDS: 7200,
+    });
   });
+
+  it('defaults the token lifetime to one hour', () => {
+    expect(
+      envSchema.parse({ ...validEnv, JWT_TTL_SECONDS: undefined })
+        .JWT_TTL_SECONDS,
+    ).toBe(3600);
+  });
+
+  it('accepts a token lifetime of exactly 24 hours', () => {
+    expect(
+      envSchema.safeParse({ ...validEnv, JWT_TTL_SECONDS: '86400' }).success,
+    ).toBe(true);
+  });
+
+  it.each(['86401', '0', '-1', '1.5', '', 'soon'])(
+    'rejects a token lifetime of "%s"',
+    (JWT_TTL_SECONDS) => {
+      expect(
+        envSchema.safeParse({ ...validEnv, JWT_TTL_SECONDS }).success,
+      ).toBe(false);
+    },
+  );
 
   it.each([
     ['missing', undefined],
