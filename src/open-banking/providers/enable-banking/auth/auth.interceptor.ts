@@ -9,6 +9,8 @@ import {
   type TokenProvider,
 } from './token-provider.interface.js';
 
+// Never share this class between providers: HttpClientModule looks interceptors up
+// app-wide by class, so one provider would receive the other's token.
 @Injectable()
 export class AuthInterceptor implements HttpClientInterceptor {
   constructor(

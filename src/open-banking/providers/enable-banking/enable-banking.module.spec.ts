@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { ConfigModule } from '@nestjs/config';
 import { HttpClient } from '@nestjs/http-client';
 import { Test, type TestingModule } from '@nestjs/testing';
-import { envSchema } from '../config/env.schema.js';
+import { envSchema } from '../../../config/env.schema.js';
 import { EnableBankingModule } from './enable-banking.module.js';
 
 const applicationId = randomUUID();
@@ -21,17 +21,20 @@ describe('EnableBankingModule HTTP client', () => {
   let fakeApi: Server;
   let module: TestingModule;
   let http: HttpClient;
+  let responseStatus: number;
   let received: { url?: string; authorization?: string }[];
 
   beforeEach(async () => {
     vi.useFakeTimers({ now: START, toFake: ['Date'] });
 
     received = [];
+    responseStatus = 200;
     fakeApi = createServer((req, res) => {
       received.push({
         url: req.url,
         authorization: req.headers.authorization,
       });
+      res.statusCode = responseStatus;
       res.setHeader('content-type', 'application/json');
       res.end('{"ok":true}');
     });
@@ -40,9 +43,9 @@ describe('EnableBankingModule HTTP client', () => {
     );
     const { port } = fakeApi.address() as AddressInfo;
 
-    vi.stubEnv('APPLICATION_ID', applicationId);
-    vi.stubEnv('APPLICATION_PEM_CERTIFICATE', privateKey);
-    vi.stubEnv('JWT_TTL_SECONDS', String(TTL));
+    vi.stubEnv('ENABLE_BANKING_APPLICATION_ID', applicationId);
+    vi.stubEnv('ENABLE_BANKING_PRIVATE_KEY', privateKey);
+    vi.stubEnv('ENABLE_BANKING_JWT_TTL_SECONDS', String(TTL));
     vi.stubEnv('ENABLE_BANKING_API_URL', `http://127.0.0.1:${port}`);
 
     module = await Test.createTestingModule({
@@ -101,5 +104,12 @@ describe('EnableBankingModule HTTP client', () => {
     expect(second).toBe(first);
     expect(afterExpiry).toMatch(/^Bearer /);
     expect(afterExpiry).not.toBe(first);
+  });
+
+  it('does not repeat a rejected request', async () => {
+    responseStatus = 429;
+
+    await expect(http.get('/application')).rejects.toThrow();
+    expect(received).toHaveLength(1);
   });
 });

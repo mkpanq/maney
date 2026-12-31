@@ -1,7 +1,7 @@
 import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { JwtService } from '../../../jwt/jwt.service.js';
+import { JwtService } from '../../../../../jwt/jwt.service.js';
 import { JwtTokenProvider } from './jwt-token.provider.js';
 
 const applicationId = randomUUID();
@@ -36,9 +36,9 @@ describe('JwtTokenProvider', () => {
         {
           provide: ConfigService,
           useValue: new ConfigService({
-            APPLICATION_ID: applicationId,
-            APPLICATION_PEM_CERTIFICATE: privateKey,
-            JWT_TTL_SECONDS: TTL,
+            ENABLE_BANKING_APPLICATION_ID: applicationId,
+            ENABLE_BANKING_PRIVATE_KEY: privateKey,
+            ENABLE_BANKING_JWT_TTL_SECONDS: TTL,
           }),
         },
       ],

@@ -12,14 +12,14 @@ function isRsaPrivateKey(pem: string): boolean {
 const MAX_JWT_TTL_SECONDS = 86_400; // 24 hours, the limit set by Enable Banking
 
 export const envSchema = z.object({
-  APPLICATION_ID: z.uuid(),
-  APPLICATION_PEM_CERTIFICATE: z
+  ENABLE_BANKING_APPLICATION_ID: z.uuid(),
+  ENABLE_BANKING_PRIVATE_KEY: z
     .string()
     .refine(
       isRsaPrivateKey,
       'must be an unencrypted RSA private key in PEM format',
     ),
-  JWT_TTL_SECONDS: z.coerce
+  ENABLE_BANKING_JWT_TTL_SECONDS: z.coerce
     .number()
     .int()
     .positive()

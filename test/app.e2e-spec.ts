@@ -7,10 +7,11 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 
 const ONE_DAY_MS = 86_400_000; // longer than any allowed token lifetime
+const STATUS_URL = '/providers/enable-banking/status';
 
 const application = {
   name: 'Maney test',
-  kid: process.env.APPLICATION_ID,
+  kid: process.env.ENABLE_BANKING_APPLICATION_ID,
   environment: 'SANDBOX',
   redirect_urls: ['https://example.com'],
   active: true,
@@ -18,7 +19,7 @@ const application = {
   services: ['AIS'],
 };
 
-describe('GET / (e2e)', () => {
+describe('Open banking providers (e2e)', () => {
   let app: INestApplication<App>;
   let fakeApi: Server;
   let receivedTokens: string[];
@@ -72,17 +73,32 @@ describe('GET / (e2e)', () => {
     vi.unstubAllEnvs();
   });
 
-  it('returns the application from Enable Banking', () => {
+  it('lists the available providers', () => {
     return request(app.getHttpServer())
-      .get('/')
+      .get('/providers')
       .expect(200)
-      .expect(application);
+      .expect([{ id: 'enable-banking' }]);
+  });
+
+  it('returns the status of the banking provider', () => {
+    return request(app.getHttpServer())
+      .get(STATUS_URL)
+      .expect(200)
+      .expect({ name: 'Maney test', environment: 'SANDBOX', active: true });
+  });
+
+  it('answers 404 for a provider that does not exist', async () => {
+    await request(app.getHttpServer())
+      .get('/providers/nope/status')
+      .expect(404);
+
+    expect(receivedTokens).toEqual([]);
   });
 
   it('keeps working after the token expires by sending a new one', async () => {
-    await request(app.getHttpServer()).get('/').expect(200);
+    await request(app.getHttpServer()).get(STATUS_URL).expect(200);
     vi.setSystemTime(Date.now() + ONE_DAY_MS);
-    await request(app.getHttpServer()).get('/').expect(200);
+    await request(app.getHttpServer()).get(STATUS_URL).expect(200);
 
     const [first, second] = receivedTokens;
     expect(isValidToken(first)).toBe(false);
@@ -92,7 +108,9 @@ describe('GET / (e2e)', () => {
   it('answers 502 without upstream details when Enable Banking rejects us', async () => {
     rejectTokens = true;
 
-    const response = await request(app.getHttpServer()).get('/').expect(502);
+    const response = await request(app.getHttpServer())
+      .get(STATUS_URL)
+      .expect(502);
 
     expect(response.text).not.toContain('secret upstream detail');
   });
@@ -107,13 +125,13 @@ function isValidToken(token: string): boolean {
   const isSigned = verify(
     'RSA-SHA256',
     Buffer.from(`${header}.${payload}`),
-    createPublicKey(process.env.APPLICATION_PEM_CERTIFICATE!),
+    createPublicKey(process.env.ENABLE_BANKING_PRIVATE_KEY!),
     Buffer.from(signature, 'base64url'),
   );
 
   return (
     isSigned &&
-    kid === process.env.APPLICATION_ID &&
+    kid === process.env.ENABLE_BANKING_APPLICATION_ID &&
     iss === 'enablebanking.com' &&
     aud === 'api.enablebanking.com' &&
     exp > Date.now() / 1000
