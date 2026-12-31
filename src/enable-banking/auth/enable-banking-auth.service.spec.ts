@@ -1,7 +1,7 @@
 import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { JwtService } from '../jwt/jwt.service.js';
+import { JwtService } from '../../jwt/jwt.service.js';
 import { EnableBankingAuthService } from './enable-banking-auth.service.js';
 
 const applicationId = randomUUID();

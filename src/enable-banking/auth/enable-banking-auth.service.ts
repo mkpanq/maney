@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { Env } from '../config/env.schema.js';
-import type { JwtOptions } from '../jwt/jwt-options.interface.js';
-import { JwtService } from '../jwt/jwt.service.js';
+import type { Env } from '../../config/env.schema.js';
+import type { JwtOptions } from '../../jwt/jwt-options.interface.js';
+import { JwtService } from '../../jwt/jwt.service.js';
 
 @Injectable()
 export class EnableBankingAuthService {

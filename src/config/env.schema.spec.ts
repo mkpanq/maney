@@ -16,6 +16,7 @@ const validEnv = {
   APPLICATION_ID: randomUUID(),
   APPLICATION_PEM_CERTIFICATE: privateKey,
   JWT_TTL_SECONDS: '7200',
+  ENABLE_BANKING_API_URL: 'http://localhost:4000',
 };
 
 describe('envSchema', () => {
@@ -32,6 +33,22 @@ describe('envSchema', () => {
         .JWT_TTL_SECONDS,
     ).toBe(3600);
   });
+
+  it('defaults to the real Enable Banking API', () => {
+    expect(
+      envSchema.parse({ ...validEnv, ENABLE_BANKING_API_URL: undefined })
+        .ENABLE_BANKING_API_URL,
+    ).toBe('https://api.enablebanking.com');
+  });
+
+  it.each(['', 'api.enablebanking.com', 'ftp://api.enablebanking.com'])(
+    'rejects an API address of "%s"',
+    (ENABLE_BANKING_API_URL) => {
+      expect(
+        envSchema.safeParse({ ...validEnv, ENABLE_BANKING_API_URL }).success,
+      ).toBe(false);
+    },
+  );
 
   it('accepts a token lifetime of exactly 24 hours', () => {
     expect(

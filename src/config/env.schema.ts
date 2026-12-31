@@ -25,6 +25,9 @@ export const envSchema = z.object({
     .positive()
     .max(MAX_JWT_TTL_SECONDS)
     .default(3600),
+  ENABLE_BANKING_API_URL: z
+    .url({ protocol: /^https?$/ })
+    .default('https://api.enablebanking.com'),
 });
 
 export type Env = z.infer<typeof envSchema>;
