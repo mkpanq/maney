@@ -1,12 +1,14 @@
 import { Controller, Get } from '@nestjs/common';
-import { AppService } from './app.service.js';
+import type { Application } from './enable-banking/application.type.js';
+import { EnableBankingService } from './enable-banking/enable-banking.service.js';
 
 @Controller()
 export class AppController {
-  constructor(private readonly appService: AppService) {}
+  constructor(private readonly enableBanking: EnableBankingService) {}
 
+  // shortcut: public connection check, remove or protect it before deploying
   @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  getApplication(): Promise<Application> {
+    return this.enableBanking.getApplication();
   }
 }

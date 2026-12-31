@@ -5,6 +5,7 @@ import type { Env } from '../config/env.schema.js';
 import { JwtModule } from '../jwt/jwt.module.js';
 import { EnableBankingAuthInterceptor } from './auth/enable-banking-auth.interceptor.js';
 import { EnableBankingAuthService } from './auth/enable-banking-auth.service.js';
+import { EnableBankingService } from './enable-banking.service.js';
 
 @Module({
   imports: [
@@ -18,6 +19,11 @@ import { EnableBankingAuthService } from './auth/enable-banking-auth.service.js'
       interceptors: [EnableBankingAuthInterceptor],
     }),
   ],
-  providers: [EnableBankingAuthService, EnableBankingAuthInterceptor],
+  providers: [
+    EnableBankingAuthService,
+    EnableBankingAuthInterceptor,
+    EnableBankingService,
+  ],
+  exports: [EnableBankingService],
 })
 export class EnableBankingModule {}

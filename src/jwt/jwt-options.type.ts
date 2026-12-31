@@ -1,4 +1,4 @@
-export interface JwtOptions {
+export type JwtOptions = {
   header: {
     typ: 'JWT';
     alg: 'RS256'; // the only algorithm JwtService implements
@@ -7,4 +7,4 @@ export interface JwtOptions {
   claims: { iss: string; aud: string };
   ttlSeconds: number;
   privateKey: string;
-}
+};

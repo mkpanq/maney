@@ -1,6 +1,6 @@
 import { createSign } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import type { JwtOptions } from './jwt-options.interface.js';
+import type { JwtOptions } from './jwt-options.type.js';
 
 const REFRESH_MARGIN_SECONDS = 60; // so a token can't expire while a request is in flight
 

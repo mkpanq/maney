@@ -1,5 +1,5 @@
 import { generateKeyPairSync, verify } from 'node:crypto';
-import type { JwtOptions } from './jwt-options.interface.js';
+import type { JwtOptions } from './jwt-options.type.js';
 import { JwtService } from './jwt.service.js';
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', {
